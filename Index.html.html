@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant Nutrition Learning + Quiz</title>
+<style>
+    :root{
+      --bg:#f4f7f6; --card:#ffffff; --accent:#1f7a6a; 
+      --correct:#d1fae5; --wrong:#fee2e2;
+    }
+    body{font-family:Arial;background:var(--bg);margin:0;padding:20px;display:flex;justify-content:center}
+    .wrap{max-width:900px;width:100%}
+    h1{margin-top:0}
+    .card{background:var(--card);padding:18px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.08)}
+    button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;margin-top:12px}
+    .choice{background:#eef5f3;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;border:1px solid transparent}
+    .choice input{margin-right:10px}
+    .explanation{margin-top:10px;background:#f8fffa;padding:12px;border-radius:8px;border-left:4px solid #1f7a6a}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<!-- HINTS / LEARNING SCREEN -->
+<div id="learnScreen" class="card">
+  <h1>Types of Plants — Learning</h1>
+  <p><strong>Autotrophic:</strong> Make their own food by photosynthesis (e.g., lotus, hydrilla, sunflower).</p>
+  <p><strong>Carnivorous:</strong> Trap insects for extra nutrients (Venus flytrap, sundew).</p>
+  <p><strong>Parasitic:</strong> Steal nutrients from a host plant (Cuscuta/dodder, rafflesia).</p>
+  <p><strong>Saprotrophic:</strong> Feed on dead matter (mushrooms, molds).</p>
+  
+  <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" style="display:none" class="card">
+  <div id="questionArea"></div>
+  <button id="submitBtn">Submit</button>
+  <button id="nextBtn" style="display:none;background:#ccc;color:black">Next</button>
+  <p id="progress" style="margin-top:12px;color:#555"></p>
+</div>
+
+<!-- FINAL SCREEN -->
+<div id="finalScreen" style="display:none" class="card">
+  <h2>Quiz Completed</h2>
+  <p id="score"></p>
+  <button onclick="restart()">Restart</button>
+</div>
+
+</div>
+
+<script>
+const quiz = [
+  {q:'Which type makes food by photosynthesis?', c:['Carnivorous','Autotrophic','Parasitic','Saprotrophic'], a:1,
+   e:'Autotrophs make their own food using sunlight.'},
+  {q:'Which plant traps insects?', c:['Saprotrophic','Autotrophic','Carnivorous','Parasitic'], a:2,
+   e:'Carnivorous plants trap insects to obtain nitrogen.'},
+  {q:'Dodder (Cuscuta) is a ______ plant.', c:['Carnivorous','Autotrophic','Parasitic','Saprotrophic'], a:2,
+   e:'Cuscuta steals nutrients from host plants.'},
+  {q:'Mushrooms feed on dead matter. They are:', c:['Autotrophic','Carnivorous','Parasitic','Saprotrophic'], a:3,
+   e:'Mushrooms are saprotrophic organisms.'},
+  {q:'Lotus is an example of:', c:['Autotrophic','Carnivorous','Parasitic','Saprotrophic'], a:0,
+   e:'Lotus performs photosynthesis in water (autotroph).'},
+  {q:'Which one is NOT heterotrophic?', c:['Dodder','Mushroom','Venus flytrap','Hydrilla'], a:3,
+   e:'Hydrilla is autotrophic.'},
+  {q:'Rafflesia is:', c:['Parasitic','Carnivorous','Autotrophic','Saprotrophic'], a:0,
+   e:'Rafflesia is a parasitic plant.'},
+  {q:'Carnivorous plants live mostly in:', c:['Nutrient-poor bogs','Rivers','Deserts','Snow'], a:0,
+   e:'They grow in soil low in nitrogen.'}
+];
+
+let index = 0;
+let correct = 0;
+
+function startQuiz(){
+  document.getElementById('learnScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  loadQ();
+}
+
+function loadQ(){
+  const q = quiz[index];
+  document.getElementById('progress').innerText = `Question ${index+1} / ${quiz.length}`;
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('submitBtn').style.display='block';
+
+  let html = `<h2>${q.q}</h2>`;
+  q.c.forEach((t,i)=>{
+    html += `<label class="choice">
+             <input type="radio" name="x" value="${i}">${t}
+             </label>`;
+  });
+  html += `<div id="exp"></div>`;
+  document.getElementById('questionArea').innerHTML = html;
+
+  document.querySelectorAll('.choice').forEach(c=>{
+    c.onclick = ()=> {
+      document.querySelectorAll('.choice').forEach(x=>x.style.border='none')
+      c.style.border='2px solid #1f7a6a';
+      c.querySelector('input').checked = true;
+    };
+  });
+}
+
+document.getElementById('submitBtn').onclick = ()=>{
+  let sel = document.querySelector('input[name="x"]:checked');
+  if(!sel){ alert("Pick an answer."); return; }
+
+  sel = Number(sel.value);
+  const q = quiz[index];
+
+  const choices = document.querySelectorAll('.choice');
+  choices.forEach((c,i)=>{
+    if(i === q.a) c.style.background = 'var(--correct)';
+    else if(i === sel) c.style.background = 'var(--wrong)';
+  });
+
+  if(sel === q.a) correct++;
+  document.getElementById('exp').innerHTML =
+    `<div class="explanation"><strong>Answer:</strong> ${q.c[q.a]}<br>${q.e}</div>`;
+
+  document.getElementById('submitBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='block';
+};
+
+document.getElementById('nextBtn').onclick = ()=>{
+  index++;
+  if(index >= quiz.length) finish();
+  else loadQ();
+};
+
+function finish(){
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('finalScreen').style.display='block';
+  document.getElementById('score').innerText = `You scored ${correct} / ${quiz.length}`;
+}
+
+function restart(){
+  index=0; correct=0;
+  document.getElementById('finalScreen').style.display='none';
+  startQuiz();
+}
+</script>
+</body>
+</html>
